@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dagelijkse Workout</title>
+<style>
+  :root{
+    --tide:      #123B3A;
+    --tide-deep: #0B2B2A;
+    --sand:      #F1E9D8;
+    --sand-dim:  #E4D9C0;
+    --coral:     #E8623D;
+    --coral-dim: #C94F2E;
+    --foam:      #FFFDF8;
+    --ink:       #0B2B2A;
+    --ok:        #6FA98E;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 800px at 50% -10%, #1B5250 0%, var(--tide) 45%, var(--tide-deep) 100%);
+    color:var(--foam);
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow-x:hidden;
+  }
+  .display, .exercise-name, .rest-label{ font-family: Georgia, 'Times New Roman', serif; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    width:100%; max-width:480px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 20px 6px;
+  }
+  .brand{ font-size:13px; letter-spacing:.14em; text-transform:uppercase; opacity:.6; }
+  .count{ font-size:13px; letter-spacing:.08em; opacity:.85; font-variant-numeric: tabular-nums; }
+
+  /* ---------- progress dots ---------- */
+  .dots{ display:flex; gap:6px; padding:10px 20px 4px; max-width:480px; width:100%; flex-wrap:wrap; justify-content:center;}
+  .dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18); transition:background .2s, transform .2s; }
+  .dot.done{ background:var(--ok); }
+  .dot.active{ background:var(--coral); transform:scale(1.4); }
+
+  /* ---------- main stage ---------- */
+  .stage{
+    width:100%; max-width:480px;
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:8px 24px 0;
+  }
+
+  .ring-wrap{ position:relative; width:250px; height:250px; margin-top:6px;}
+  svg.ring{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-bg{ fill:none; stroke:rgba(255,255,255,.10); stroke-width:8; }
+  .ring-fg{ fill:none; stroke:var(--coral); stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .3s;}
+  .ring-fg.rest{ stroke:var(--ok); }
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .time{ font-size:56px; font-weight:600; line-height:1; font-variant-numeric: tabular-nums; letter-spacing:-.02em;}
+  .phase{ margin-top:4px; font-size:12px; text-transform:uppercase; letter-spacing:.16em; opacity:.65; }
+
+  .illustration{ width:150px; height:170px; margin:14px 0 2px; }
+  .illustration svg{ width:100%; height:100%; }
+  .illustration path, .illustration circle, .illustration line{
+    stroke:var(--sand); stroke-width:6.5; fill:none; stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  .exercise-name{ font-size:28px; font-weight:700; text-align:center; margin:2px 0 2px; }
+  .exercise-next{ font-size:13px; opacity:.55; text-align:center; min-height:18px; }
+
+  .rest-label{ font-size:34px; font-weight:700; color:var(--ok); text-align:center; }
+
+  /* ---------- controls ---------- */
+  .controls{
+    width:100%; max-width:480px;
+    display:flex; align-items:center; justify-content:center; gap:22px;
+    padding:18px 20px 8px;
+  }
+  .btn-circle{
+    border:none; cursor:pointer; color:var(--foam);
+    background:rgba(255,255,255,.08);
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    transition:background .15s, transform .1s;
+  }
+  .btn-circle:active{ transform:scale(.92); }
+  .btn-small{ width:52px; height:52px; }
+  .btn-small svg{ width:20px; height:20px; }
+  .btn-main{ width:76px; height:76px; background:var(--coral); }
+  .btn-main:hover{ background:var(--coral-dim); }
+  .btn-main svg{ width:30px; height:30px; }
+  .btn-circle:hover{ background:rgba(255,255,255,.14); }
+
+  .bottom-row{
+    width:100%; max-width:480px;
+    display:flex; justify-content:center; gap:28px;
+    padding:2px 20px 26px;
+  }
+  .link-btn{
+    background:none; border:none; color:var(--foam); opacity:.55;
+    font-size:13px; letter-spacing:.04em; cursor:pointer; padding:6px 4px;
+  }
+  .link-btn:hover{ opacity:.9; }
+
+  /* ---------- done screen ---------- */
+  .done-screen{ display:none; flex-direction:column; align-items:center; text-align:center; padding:40px 24px; max-width:480px;}
+  .done-screen h1{ font-family:Georgia, serif; font-size:30px; margin:12px 0 6px; }
+  .done-screen p{ opacity:.7; font-size:14px; margin:0 0 26px; }
+
+  /* ---------- settings sheet ---------- */
+  .sheet-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.45);
+    display:none; align-items:flex-end; justify-content:center; z-index:20;
+  }
+  .sheet{
+    background:var(--sand); color:var(--ink); width:100%; max-width:480px;
+    border-radius:20px 20px 0 0; padding:22px 24px 30px;
+  }
+  .sheet h2{ margin:0 0 16px; font-family:Georgia,serif; font-size:20px;}
+  .row{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--sand-dim);}
+  .row:last-of-type{ border-bottom:none; }
+  .row label{ font-size:15px; font-weight:600;}
+  .stepper{ display:flex; align-items:center; gap:12px; }
+  .stepper button{
+    width:34px; height:34px; border-radius:50%; border:none; background:var(--tide); color:var(--foam);
+    font-size:18px; cursor:pointer;
+  }
+  .stepper span{ min-width:34px; text-align:center; font-variant-numeric:tabular-nums; font-weight:700;}
+  .sheet-close{
+    margin-top:18px; width:100%; padding:14px; border:none; border-radius:12px;
+    background:var(--tide); color:var(--foam); font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .list-editor{ max-height:180px; overflow-y:auto; margin:4px 0 0; }
+  .list-editor .item{ display:flex; align-items:center; justify-content:space-between; padding:8px 0; font-size:14px; }
+  .list-editor .item span{ opacity:.8; }
+  .list-editor .item button{
+    border:none; background:none; color:var(--coral-dim); font-size:13px; cursor:pointer; font-weight:600;
+  }
+
+  @media (max-width:360px){
+    .ring-wrap{ width:210px; height:210px; }
+    .time{ font-size:46px; }
+    .exercise-name{ font-size:23px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Dagelijkse Workout</div>
+  <div class="count" id="countLabel">1 / 11</div>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<div class="stage" id="stage">
+  <div class="ring-wrap">
+    <svg class="ring" viewBox="0 0 100 100">
+      <circle class="ring-bg" cx="50" cy="50" r="44"></circle>
+      <circle class="ring-fg" id="ringFg" cx="50" cy="50" r="44"></circle>
+    </svg>
+    <div class="ring-center">
+      <div class="time" id="timeLabel">60</div>
+      <div class="phase" id="phaseLabel">aan de slag</div>
+    </div>
+  </div>
+
+  <div class="illustration" id="illustration"></div>
+  <div class="exercise-name" id="exerciseName">Lymphatic Hops</div>
+  <div class="exercise-next" id="exerciseNext">Volgende: Body Waves</div>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div class="illustration" style="width:120px;height:120px;">
+    <svg viewBox="0 0 100 120"><path d="M20 70 L45 95 L85 30" stroke="#6FA98E" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h1>Workout klaar</h1>
+  <p>11 oefeningen afgerond. Tot morgen.</p>
+</div>
+
+<div class="controls">
+  <button class="btn-circle btn-small" id="prevBtn" aria-label="Vorige">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+  </button>
+  <button class="btn-circle btn-main" id="playPauseBtn" aria-label="Start/Pauze">
+    <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+  </button>
+  <button class="btn-circle btn-small" id="skipBtn" aria-label="Volgende">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+  </button>
+</div>
+
+<div class="bottom-row">
+  <button class="link-btn" id="settingsBtn">Instellingen</button>
+  <button class="link-btn" id="restartBtn">Opnieuw beginnen</button>
+</div>
+
+<!-- settings sheet -->
+<div class="sheet-overlay" id="sheetOverlay">
+  <div class="sheet">
+    <h2>Instellingen</h2>
+    <div class="row">
+      <label>Werktijd per oefening</label>
+      <div class="stepper">
+        <button id="workMinus">–</button>
+        <span id="workVal">60</span>
+        <button id="workPlus">+</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>Rust tussen oefeningen</label>
+      <div class="stepper">
+        <button id="restMinus">–</button>
+        <span id="restVal">5</span>
+        <button id="restPlus">+</button>
+      </div>
+    </div>
+    <div class="row" style="flex-direction:column; align-items:stretch;">
+      <label style="margin-bottom:6px;">Oefeningen (volgorde)</label>
+      <div class="list-editor" id="listEditor"></div>
+    </div>
+    <button class="sheet-close" id="sheetClose">Klaar</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- Exercise data & illustrations ---------------- */
+// Simple line-art sketches (own drawings, not copies of any photo/video).
+const ICONS = {
+  hops: `<svg viewBox="0 0 100 130"><circle cx="50" cy="16" r="10"/><path d="M50 26 L50 62"/><path d="M50 34 L30 20"/><path d="M50 34 L70 20"/><path d="M50 62 L34 90"/><path d="M50 62 L66 90"/><path d="M18 108 Q50 98 82 108" stroke-dasharray="4 6"/></svg>`,
+  waves: `<svg viewBox="0 0 100 130"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 66"/><path d="M50 30 Q40 44 50 55 Q60 66 50 78"/><path d="M50 66 L38 110"/><path d="M50 66 L62 110"/></svg>`,
+  trunk: `<svg viewBox="0 0 100 130"><circle cx="50" cy="16" r="10"/><path d="M50 26 L50 70"/><path d="M50 38 L22 30"/><path d="M50 38 L78 46"/><path d="M50 70 L34 112"/><path d="M50 70 L66 112"/></svg>`,
+  armswing: `<svg viewBox="0 0 100 130"><circle cx="50" cy="16" r="10"/><path d="M50 26 L50 70"/><path d="M50 34 L74 8"/><path d="M50 34 L28 58"/><path d="M50 70 L36 112"/><path d="M50 70 L64 112"/></svg>`,
+  deadarms: `<svg viewBox="0 0 100 130"><circle cx="50" cy="16" r="10"/><path d="M50 26 L50 70"/><path d="M50 32 Q40 44 46 60"/><path d="M50 32 Q60 44 54 60"/><path d="M50 70 L36 112"/><path d="M50 70 L64 112"/></svg>`,
+  golf: `<svg viewBox="0 0 100 130"><circle cx="58" cy="18" r="10"/><path d="M55 28 L45 68"/><path d="M50 40 L78 20"/><path d="M50 40 L20 56"/><path d="M45 68 L30 110"/><path d="M45 68 L58 112"/></svg>`,
+  twistwaist: `<svg viewBox="0 0 100 130"><circle cx="50" cy="16" r="10"/><path d="M50 26 L50 70"/><path d="M50 36 L26 44"/><path d="M50 36 L74 30"/><path d="M50 70 L30 108"/><path d="M50 70 L70 108"/></svg>`,
+  ballet: `<svg viewBox="0 0 100 130"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 58"/><path d="M50 30 Q34 22 30 6"/><path d="M50 30 Q66 22 70 6"/><path d="M50 58 L30 90 L36 116"/><path d="M50 58 L70 90 L64 116"/></svg>`,
+  horseback: `<svg viewBox="0 0 100 130"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 56"/><path d="M50 32 L26 40"/><path d="M50 32 L74 40"/><path d="M50 56 L24 78 L24 112"/><path d="M50 56 L76 78 L76 112"/></svg>`,
+  squats: `<svg viewBox="0 0 100 130"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 56"/><path d="M50 32 L30 44"/><path d="M50 32 L70 44"/><path d="M50 56 L30 82 L32 112"/><path d="M50 56 L70 82 L68 112"/></svg>`,
+  pushups: `<svg viewBox="0 0 100 130"><circle cx="18" cy="70" r="9"/><path d="M27 70 L78 58"/><path d="M40 70 L38 96"/><path d="M60 66 L58 96"/><path d="M78 58 L94 96"/><path d="M27 76 L20 96"/></svg>`
+};
+
+const EXERCISES = [
+  {name:"Lymphatic Hops",   icon:"hops"},
+  {name:"Body Waves",       icon:"waves"},
+  {name:"Trunk Twists",     icon:"trunk"},
+  {name:"Arm Swings",       icon:"armswing"},
+  {name:"Dead Arms",        icon:"deadarms"},
+  {name:"Golf Swings",      icon:"golf"},
+  {name:"Twist the Waist",  icon:"twistwaist"},
+  {name:"Ballet Squats",    icon:"ballet"},
+  {name:"Horseback Stance", icon:"horseback"},
+  {name:"Squats",           icon:"squats"},
+  {name:"Pushups",          icon:"pushups"}
+];
+
+/* ---------------- State ---------------- */
+const STORAGE_KEY = "dagelijkse-workout-v1";
+let state = {
+  workSec: 60,
+  restSec: 5,
+  index: 0,
+  phase: "work",     // work | rest | done
+  remaining: 60,
+  running: false
+};
+
+function loadState(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && typeof saved.workSec === "number"){
+      state.workSec = saved.workSec;
+      state.restSec = saved.restSec;
+    }
+  }catch(e){}
+}
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({workSec:state.workSec, restSec:state.restSec}));
+}
+
+/* ---------------- DOM refs ---------------- */
+const el = {
+  count: document.getElementById("countLabel"),
+  dots: document.getElementById("dots"),
+  stage: document.getElementById("stage"),
+  done: document.getElementById("doneScreen"),
+  ringFg: document.getElementById("ringFg"),
+  time: document.getElementById("timeLabel"),
+  phase: document.getElementById("phaseLabel"),
+  illustration: document.getElementById("illustration"),
+  exName: document.getElementById("exerciseName"),
+  exNext: document.getElementById("exerciseNext"),
+  playPauseBtn: document.getElementById("playPauseBtn"),
+  playIcon: document.getElementById("playIcon"),
+  pauseIcon: document.getElementById("pauseIcon"),
+  prevBtn: document.getElementById("prevBtn"),
+  skipBtn: document.getElementById("skipBtn"),
+  restartBtn: document.getElementById("restartBtn"),
+  settingsBtn: document.getElementById("settingsBtn"),
+  sheetOverlay: document.getElementById("sheetOverlay"),
+  sheetClose: document.getElementById("sheetClose"),
+  workVal: document.getElementById("workVal"),
+  restVal: document.getElementById("restVal"),
+  workMinus: document.getElementById("workMinus"),
+  workPlus: document.getElementById("workPlus"),
+  restMinus: document.getElementById("restMinus"),
+  restPlus: document.getElementById("restPlus"),
+  listEditor: document.getElementById("listEditor")
+};
+
+const CIRC = 2 * Math.PI * 44;
+el.ringFg.style.strokeDasharray = CIRC;
+
+let timer = null;
+let beepCtx = null;
+
+function beep(freq, dur){
+  try{
+    beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = beepCtx.createOscillator();
+    const gain = beepCtx.createGain();
+    osc.frequency.value = freq;
+    osc.type = "sine";
+    gain.gain.setValueAtTime(0.15, beepCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, beepCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(beepCtx.destination);
+    osc.start(); osc.stop(beepCtx.currentTime + dur);
+  }catch(e){}
+}
+
+function buildDots(){
+  el.dots.innerHTML = "";
+  EXERCISES.forEach((_, i) => {
+    const d = document.createElement("div");
+    d.className = "dot";
+    d.dataset.i = i;
+    el.dots.appendChild(d);
+  });
+  updateDots();
+}
+function updateDots(){
+  [...el.dots.children].forEach((d,i) => {
+    d.classList.toggle("done", i < state.index);
+    d.classList.toggle("active", i === state.index && state.phase !== "done");
+  });
+}
+
+function renderExercise(){
+  const ex = EXERCISES[state.index];
+  el.illustration.innerHTML = ICONS[ex.icon];
+  el.exName.textContent = ex.name;
+  const next = EXERCISES[state.index + 1];
+  el.exNext.textContent = next ? "Volgende: " + next.name : "Laatste oefening";
+  el.count.textContent = (state.index + 1) + " / " + EXERCISES.length;
+}
+
+function renderRing(){
+  const total = state.phase === "rest" ? state.restSec : state.workSec;
+  const frac = total > 0 ? state.remaining / total : 0;
+  el.ringFg.style.strokeDashoffset = CIRC * (1 - frac);
+  el.ringFg.classList.toggle("rest", state.phase === "rest");
+  el.time.textContent = Math.max(0, Math.ceil(state.remaining));
+  el.phase.textContent = state.phase === "rest" ? "rust" : "aan de slag";
+}
+
+function render(){
+  if(state.phase === "done"){
+    el.stage.style.display = "none";
+    document.querySelector(".controls").style.display = "none";
+    el.done.style.display = "flex";
+    updateDots();
+    return;
+  }
+  el.stage.style.display = "flex";
+  document.querySelector(".controls").style.display = "flex";
+  el.done.style.display = "none";
+  renderExercise();
+  renderRing();
+  updateDots();
+  el.playIcon.style.display = state.running ? "none" : "block";
+  el.pauseIcon.style.display = state.running ? "block" : "none";
+}
+
+function tick(){
+  state.remaining -= 0.1;
+  if(state.remaining <= 0){
+    if(state.phase === "work"){
+      beep(880, 0.15);
+      if(state.index >= EXERCISES.length - 1){
+        state.phase = "done";
+        stopTimer();
+        render();
+        return;
+      }
+      state.phase = "rest";
+      state.remaining = state.restSec;
+    } else {
+      beep(600, 0.12);
+      state.index += 1;
+      state.phase = "work";
+      state.remaining = state.workSec;
+    }
+  }
+  render();
+}
+
+function startTimer(){
+  if(timer) return;
+  state.running = true;
+  timer = setInterval(tick, 100);
+  render();
+}
+function stopTimer(){
+  state.running = false;
+  clearInterval(timer);
+  timer = null;
+  render();
+}
+function toggleTimer(){
+  if(state.phase === "done") return;
+  state.running ? stopTimer() : startTimer();
+}
+
+function goTo(index){
+  index = Math.max(0, Math.min(EXERCISES.length - 1, index));
+  state.index = index;
+  state.phase = "work";
+  state.remaining = state.workSec;
+  render();
+}
+function skip(){
+  if(state.index >= EXERCISES.length - 1 && state.phase !== "rest"){
+    state.phase = "done";
+    stopTimer();
+    render();
+    return;
+  }
+  if(state.phase === "work"){
+    goTo(state.index + 1);
+  } else {
+    state.phase = "work";
+    state.remaining = state.workSec;
+    render();
+  }
+}
+function prev(){
+  goTo(state.index - 1);
+}
+function restartAll(){
+  stopTimer();
+  goTo(0);
+}
+
+/* ---------------- Settings sheet ---------------- */
+function openSheet(){
+  el.workVal.textContent = state.workSec;
+  el.restVal.textContent = state.restSec;
+  renderListEditor();
+  el.sheetOverlay.style.display = "flex";
+}
+function closeSheet(){
+  el.sheetOverlay.style.display = "none";
+  // re-sync current countdown if it's mid-phase and user changed durations
+  if(state.phase === "work") state.remaining = Math.min(state.remaining, state.workSec);
+  if(state.phase === "rest") state.remaining = Math.min(state.remaining, state.restSec);
+  render();
+}
+function renderListEditor(){
+  el.listEditor.innerHTML = "";
+  EXERCISES.forEach((ex, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `<span>${i+1}. ${ex.name}</span>`;
+    el.listEditor.appendChild(row);
+  });
+}
+
+/* ---------------- Wire up events ---------------- */
+el.playPauseBtn.addEventListener("click", toggleTimer);
+el.skipBtn.addEventListener("click", skip);
+el.prevBtn.addEventListener("click", () => { stopTimer(); prev(); });
+el.restartBtn.addEventListener("click", restartAll);
+el.settingsBtn.addEventListener("click", openSheet);
+el.sheetClose.addEventListener("click", closeSheet);
+el.sheetOverlay.addEventListener("click", (e) => { if(e.target === el.sheetOverlay) closeSheet(); });
+
+el.workMinus.addEventListener("click", () => { state.workSec = Math.max(10, state.workSec - 5); el.workVal.textContent = state.workSec; persist(); });
+el.workPlus.addEventListener("click", () => { state.workSec = Math.min(180, state.workSec + 5); el.workVal.textContent = state.workSec; persist(); });
+el.restMinus.addEventListener("click", () => { state.restSec = Math.max(0, state.restSec - 1); el.restVal.textContent = state.restSec; persist(); });
+el.restPlus.addEventListener("click", () => { state.restSec = Math.min(60, state.restSec + 1); el.restVal.textContent = state.restSec; persist(); });
+
+/* ---------------- Init ---------------- */
+loadState();
+state.remaining = state.workSec;
+buildDots();
+render();
+</script>
+</body>
+</html>
