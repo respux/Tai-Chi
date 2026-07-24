@@ -520,20 +520,31 @@ function buildDots(){
   updateDots();
 }
 function updateDots(){
+  const displayIndex = getDisplayIndex();
   [...el.dots.children].forEach((d,i) => {
-    d.classList.toggle("done", i < state.index);
-    d.classList.toggle("active", i === state.index && state.phase !== "done");
+    d.classList.toggle("done", i < displayIndex);
+    d.classList.toggle("active", i === displayIndex && state.phase !== "done");
   });
 }
 
+let lastDisplayIndex = -1;
+
+function getDisplayIndex(){
+  if(state.phase === "rest" && EXERCISES[state.index + 1]) return state.index + 1;
+  return state.index;
+}
+
 function renderExercise(){
-  const ex = EXERCISES[state.index];
+  const displayIndex = getDisplayIndex();
+  if(displayIndex === lastDisplayIndex) return; // avoid restarting the CSS animation every tick
+  lastDisplayIndex = displayIndex;
+  const ex = EXERCISES[displayIndex];
   el.illustration.innerHTML = ICONS[ex.icon];
   el.illustration.className = "illustration icon-" + ex.icon;
   el.exName.textContent = ex.name;
-  const next = EXERCISES[state.index + 1];
+  const next = EXERCISES[displayIndex + 1];
   el.exNext.textContent = next ? "Volgende: " + next.name : "Laatste oefening";
-  el.count.textContent = (state.index + 1) + " / " + EXERCISES.length;
+  el.count.textContent = (displayIndex + 1) + " / " + EXERCISES.length;
 }
 
 function renderRing(){
