@@ -57,7 +57,7 @@
     padding:8px 24px 0;
   }
 
-  .ring-wrap{ position:relative; width:clamp(220px, 42vmin, 340px); height:clamp(220px, 42vmin, 340px); margin-top:6px;}
+  .ring-wrap{ position:relative; z-index:1; width:clamp(220px, 42vmin, 340px); height:clamp(220px, 42vmin, 340px); margin-top:6px;}
   svg.ring{ width:100%; height:100%; transform:rotate(-90deg); }
   .ring-bg{ fill:none; stroke:rgba(255,255,255,.10); stroke-width:8; }
   .ring-fg{ fill:none; stroke:var(--coral); stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .3s;}
@@ -68,10 +68,68 @@
   .time{ font-size:clamp(44px, 9vmin, 68px); font-weight:600; line-height:1; font-variant-numeric: tabular-nums; letter-spacing:-.02em;}
   .phase{ margin-top:4px; font-size:clamp(12px,1.6vmin,14px); text-transform:uppercase; letter-spacing:.16em; opacity:.65; }
 
-  .illustration{ width:clamp(130px, 22vmin, 190px); aspect-ratio:150/170; margin:14px 0 2px; }
-  .illustration svg{ width:100%; height:100%; }
+  .illustration{ position:relative; z-index:2; width:clamp(130px, 22vmin, 190px); aspect-ratio:150/170; margin:22px 0 2px; overflow:visible; }
+  .illustration svg{ width:100%; height:100%; overflow:visible; }
   .illustration path, .illustration circle, .illustration line{
     stroke:var(--sand); stroke-width:6.5; fill:none; stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  /* ---- per-exercise animation ---- */
+  .icon-hops .fig{ animation: hopFig .5s ease-in-out infinite; }
+  @keyframes hopFig{ 0%,100%{transform:translateY(0);} 45%,55%{transform:translateY(-18px);} }
+  .icon-hops .ground{ animation: hopGround .5s ease-in-out infinite; }
+  @keyframes hopGround{ 0%,100%{transform:scaleX(1); opacity:.55;} 50%{transform:scaleX(.55); opacity:.25;} }
+
+  .icon-waves .arm-l{ animation: waveArmL 1.1s ease-in-out infinite; }
+  @keyframes waveArmL{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(100deg);} }
+  .icon-waves .arm-r{ animation: waveArmR 1.1s ease-in-out infinite; }
+  @keyframes waveArmR{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-100deg);} }
+  .icon-waves .legs{ animation: waveLegs 1.1s ease-in-out infinite; }
+  @keyframes waveLegs{ 0%,100%{transform:translateY(0) scaleY(1);} 50%{transform:translateY(6px) scaleY(.9);} }
+
+  .icon-trunk .arms{ animation: trunkSway 1s ease-in-out infinite; }
+  @keyframes trunkSway{ 0%,100%{transform:rotate(-22deg);} 50%{transform:rotate(22deg);} }
+
+  .icon-armswing .arm-l{ animation: armSwingL .9s ease-in-out infinite; }
+  @keyframes armSwingL{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(100deg);} }
+  .icon-armswing .arm-r{ animation: armSwingR .9s ease-in-out infinite; animation-delay:-.45s; }
+  @keyframes armSwingR{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-100deg);} }
+
+  .icon-deadarms .arm-l{ animation: deadL 1.7s ease-in-out infinite; }
+  @keyframes deadL{ 0%{transform:rotate(0deg);} 20%{transform:rotate(-40deg);} 45%{transform:rotate(25deg);} 70%{transform:rotate(-15deg);} 100%{transform:rotate(0deg);} }
+  .icon-deadarms .arm-r{ animation: deadR 1.3s ease-in-out infinite; }
+  @keyframes deadR{ 0%{transform:rotate(0deg);} 30%{transform:rotate(35deg);} 55%{transform:rotate(-30deg);} 80%{transform:rotate(10deg);} 100%{transform:rotate(0deg);} }
+
+  .icon-golf .rotor{ animation: golfSwing 1.5s ease-in-out infinite; }
+  @keyframes golfSwing{ 0%,100%{transform:rotate(-30deg);} 50%{transform:rotate(30deg);} }
+  .icon-golf .phase1{ animation: golfFade1 1.5s ease-in-out infinite; }
+  @keyframes golfFade1{ 0%,20%{opacity:1;} 50%{opacity:0;} 80%,100%{opacity:1;} }
+  .icon-golf .phase2{ animation: golfFade2 1.5s ease-in-out infinite; opacity:0; }
+  @keyframes golfFade2{ 0%,20%{opacity:0;} 50%{opacity:1;} 80%,100%{opacity:0;} }
+
+  .icon-marches .lower, .icon-marches .reach{ animation: marchFlip 1.8s steps(1) infinite; }
+  @keyframes marchFlip{ 0%,49%{transform:scaleX(1) translateY(0);} 25%{transform:scaleX(1) translateY(-4px);} 50%,99%{transform:scaleX(-1) translateY(0);} 75%{transform:scaleX(-1) translateY(-4px);} 100%{transform:scaleX(1) translateY(0);} }
+  .icon-marches .tap{ animation: marchTap 1.8s ease-in-out infinite; }
+  @keyframes marchTap{ 0%,20%,30%,70%,80%,100%{transform:scale(1);} 25%,75%{transform:scale(1.3);} }
+
+  .icon-ballet .fig{ animation: plie 1.3s ease-in-out infinite; }
+  @keyframes plie{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+  .icon-ballet .arm-l{ animation: balletArmL 1.3s ease-in-out infinite; }
+  @keyframes balletArmL{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(165deg);} }
+  .icon-ballet .arm-r{ animation: balletArmR 1.3s ease-in-out infinite; }
+  @keyframes balletArmR{ 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-165deg);} }
+
+  .icon-horseback .fig{ animation: holdPulse 2s ease-in-out infinite; transform-box:view-box; transform-origin:50px 90px; }
+  @keyframes holdPulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.02);} }
+
+  .icon-squats .fig{ animation: squatBounce 1.1s ease-in-out infinite; transform-box:view-box; transform-origin:50px 90px; }
+  @keyframes squatBounce{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
+
+  .icon-pushups .fig{ animation: pushBob 1.3s ease-in-out infinite; transform-box:view-box; transform-origin:75px 50px; }
+  @keyframes pushBob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
+
+  @media (prefers-reduced-motion: reduce){
+    .illustration *{ animation:none !important; }
   }
 
   .exercise-name{ font-size:clamp(24px, 4.5vmin, 34px); font-weight:700; text-align:center; margin:2px 0 2px; }
@@ -237,81 +295,129 @@
 /* ---------------- Exercise data & illustrations ---------------- */
 // Simple line-art sketches (own drawings, not copies of any photo/video).
 const ICONS = {
-  hops: `<svg viewBox="0 0 100 140">
-    <circle cx="50" cy="18" r="10"/>
-    <path d="M50 28 L50 64"/>
-    <path d="M50 36 L28 22"/><path d="M50 36 L72 22"/>
-    <path d="M50 64 L30 96"/><path d="M50 64 L70 96"/>
-    <path d="M14 122 Q50 108 86 122" stroke-dasharray="4 7"/>
-    <path d="M86 100 L86 62" stroke-dasharray="4 6"/>
-    <polygon points="79,66 93,66 86,54" style="fill:var(--sand)"/>
+  hops: `<svg class="icon-hops" viewBox="0 0 100 140">
+    <g class="fig">
+      <circle cx="50" cy="18" r="10"/>
+      <path d="M50 28 L50 64"/>
+      <path d="M50 36 L28 22"/><path d="M50 36 L72 22"/>
+      <path d="M50 64 L30 96"/><path d="M50 64 L70 96"/>
+    </g>
+    <g class="ground" style="transform-box:view-box; transform-origin:50px 122px;">
+      <path d="M14 122 Q50 108 86 122" stroke-dasharray="4 7"/>
+    </g>
   </svg>`,
-  waves: `<svg viewBox="0 0 100 140">
+  waves: `<svg class="icon-waves" viewBox="0 0 100 140">
+    <g class="arm-l" style="transform-box:view-box; transform-origin:50px 32px;">
+      <path d="M50 32 L30 50"/>
+    </g>
+    <g class="arm-r" style="transform-box:view-box; transform-origin:50px 32px;">
+      <path d="M50 32 L70 50"/>
+    </g>
     <circle cx="50" cy="20" r="10"/>
     <path d="M50 30 L50 60"/>
-    <path d="M50 34 L34 6"/><path d="M50 34 L66 6"/>
-    <path d="M50 60 L28 84 L24 118"/><path d="M50 60 L72 84 L76 118"/>
-    <path d="M14 40 L14 76" stroke-dasharray="4 6"/>
-    <polygon points="7,72 21,72 14,84" style="fill:var(--sand)"/>
+    <g class="legs" style="transform-box:view-box; transform-origin:50px 60px;">
+      <path d="M50 60 L30 90 L26 118"/><path d="M50 60 L70 90 L74 118"/>
+    </g>
   </svg>`,
-  trunk: `<svg viewBox="0 0 100 140">
+  trunk: `<svg class="icon-trunk" viewBox="0 0 100 140">
     <circle cx="50" cy="18" r="10"/>
     <path d="M50 28 L50 66"/>
-    <path d="M50 36 L34 40 L46 53"/><path d="M50 36 L66 40 L54 53"/>
+    <g class="arms" style="transform-box:view-box; transform-origin:50px 45px;">
+      <path d="M50 36 L34 40 L46 53"/>
+      <path d="M50 36 L66 40 L54 53"/>
+    </g>
     <path d="M50 66 L36 108"/><path d="M50 66 L64 108"/>
-    <path d="M28 48 A22 22 0 0 1 48 27" stroke-dasharray="3 6"/>
-    <polygon points="43,20 58,24 46,33" style="fill:var(--sand)"/>
   </svg>`,
-  armswing: `<svg viewBox="0 0 100 140">
+  armswing: `<svg class="icon-armswing" viewBox="0 0 100 140">
     <circle cx="50" cy="20" r="10"/>
     <path d="M50 30 L50 60"/>
-    <path d="M50 34 L34 6"/><path d="M50 34 L68 56"/>
+    <g class="arm-l" style="transform-box:view-box; transform-origin:50px 34px;">
+      <path d="M50 34 L30 52"/>
+    </g>
+    <g class="arm-r" style="transform-box:view-box; transform-origin:50px 34px;">
+      <path d="M50 34 L70 52"/>
+    </g>
     <path d="M50 60 L28 84 L24 118"/><path d="M50 60 L72 84 L76 118"/>
-    <path d="M38 26 Q50 14 62 26" stroke-dasharray="3 5"/>
-    <polygon points="56,16 67,17 59,27" style="fill:var(--sand)"/>
   </svg>`,
-  deadarms: `<svg viewBox="0 0 100 140">
+  deadarms: `<svg class="icon-deadarms" viewBox="0 0 100 140">
     <circle cx="50" cy="18" r="10"/>
     <path d="M50 28 L50 66"/>
-    <path d="M50 34 Q30 30 24 48 Q22 58 34 60"/>
-    <path d="M50 34 Q72 24 78 8"/>
+    <g class="arm-l" style="transform-box:view-box; transform-origin:50px 34px;">
+      <path d="M50 34 L30 46"/>
+    </g>
+    <g class="arm-r" style="transform-box:view-box; transform-origin:50px 34px;">
+      <path d="M50 34 L70 40"/>
+    </g>
     <path d="M50 66 L38 110"/><path d="M50 66 L62 110"/>
-    <path d="M28 66 l7 4 m-4 -9 l7 4"/>
-    <path d="M72 4 l7 3 m-4 -8 l7 3"/>
   </svg>`,
-  golf: `<svg viewBox="0 0 100 140">
-    <circle cx="60" cy="20" r="10"/>
-    <path d="M56 30 L42 70"/>
-    <path d="M50 44 L84 24"/>
+  golf: `<svg class="icon-golf" viewBox="0 0 100 140">
     <path d="M42 70 L24 110"/><path d="M42 70 L58 112"/>
-    <path d="M18 58 Q38 18 80 16" stroke-dasharray="3 6"/>
-    <polygon points="74,8 90,12 78,22" style="fill:var(--sand)"/>
+    <g class="rotor" style="transform-box:view-box; transform-origin:42px 70px;">
+      <circle cx="56" cy="20" r="10"/>
+      <path d="M56 30 L42 70"/>
+      <g class="phase1">
+        <path d="M50 44 L82 30"/>
+        <path d="M50 44 L28 40 L36 58"/>
+      </g>
+      <g class="phase2">
+        <path d="M50 44 L72 40 L64 58"/>
+        <path d="M50 44 L18 30"/>
+      </g>
+    </g>
   </svg>`,
-  marches: `<svg viewBox="0 0 100 140">
+  marches: `<svg class="icon-marches" viewBox="0 0 100 140">
     <circle cx="50" cy="18" r="10"/>
     <path d="M50 28 L50 62"/>
-    <path d="M50 62 L66 50 L60 78"/>
-    <path d="M50 62 L40 108"/>
-    <path d="M50 34 L58 47"/><path d="M50 34 L66 50"/>
-    <path d="M60 47 l7 4 m-7 0 l7 -4"/>
+    <g class="lower" style="transform-box:view-box; transform-origin:50px 62px;">
+      <path d="M50 62 L66 50 L60 78"/>
+      <path d="M50 62 L40 108"/>
+    </g>
+    <g class="reach" style="transform-box:view-box; transform-origin:50px 34px;">
+      <g class="tap" style="transform-box:view-box; transform-origin:62px 48px;">
+        <path d="M50 34 L58 47"/><path d="M50 34 L66 50"/>
+      </g>
+    </g>
   </svg>`,
-  ballet: `<svg viewBox="0 0 100 140"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 58"/><path d="M50 30 Q34 22 30 6"/><path d="M50 30 Q66 22 70 6"/><path d="M50 58 L30 90 L36 116"/><path d="M50 58 L70 90 L64 116"/></svg>`,
-  horseback: `<svg viewBox="0 0 100 140"><circle cx="50" cy="14" r="10"/><path d="M50 24 L50 56"/><path d="M50 32 L26 40"/><path d="M50 32 L74 40"/><path d="M50 56 L24 78 L24 112"/><path d="M50 56 L76 78 L76 112"/></svg>`,
-  squats: `<svg viewBox="0 0 100 140">
-    <circle cx="50" cy="20" r="10"/>
-    <path d="M50 30 L50 62"/>
-    <path d="M50 40 L20 54"/><path d="M50 40 L80 54"/>
-    <path d="M50 62 L30 84 L34 118"/><path d="M50 62 L70 84 L66 118"/>
+  ballet: `<svg class="icon-ballet" viewBox="0 0 100 140">
+    <g class="fig">
+      <circle cx="50" cy="14" r="10"/><path d="M50 24 L50 58"/>
+      <g class="arm-l" style="transform-box:view-box; transform-origin:50px 26px;">
+        <path d="M50 26 L38 52"/>
+      </g>
+      <g class="arm-r" style="transform-box:view-box; transform-origin:50px 26px;">
+        <path d="M50 26 L62 52"/>
+      </g>
+      <g class="legs" style="transform-box:view-box; transform-origin:50px 58px;">
+        <path d="M50 58 L30 90 L36 116"/><path d="M50 58 L70 90 L64 116"/>
+      </g>
+    </g>
+  </svg>`,
+  horseback: `<svg class="icon-horseback" viewBox="0 0 100 140">
+    <g class="fig">
+      <circle cx="50" cy="14" r="10"/><path d="M50 24 L50 56"/>
+      <path d="M50 32 L26 40"/><path d="M50 32 L74 40"/>
+      <path d="M50 56 L24 78 L24 112"/><path d="M50 56 L76 78 L76 112"/>
+    </g>
+  </svg>`,
+  squats: `<svg class="icon-squats" viewBox="0 0 100 140">
+    <g class="fig">
+      <circle cx="50" cy="20" r="10"/>
+      <path d="M50 30 L50 62"/>
+      <path d="M50 40 L20 54"/><path d="M50 40 L80 54"/>
+      <g class="legs" style="transform-box:view-box; transform-origin:50px 62px;">
+        <path d="M50 62 L30 84 L34 118"/><path d="M50 62 L70 84 L66 118"/>
+      </g>
+    </g>
     <path d="M20 122 L80 122" stroke-dasharray="4 6"/>
   </svg>`,
-  pushups: `<svg viewBox="0 0 150 100">
-    <circle cx="20" cy="50" r="9"/>
-    <path d="M28 52 L110 46"/>
-    <path d="M50 50 L46 74 L54 88"/>
-    <path d="M110 46 L136 82"/>
+  pushups: `<svg class="icon-pushups" viewBox="0 0 150 100">
+    <g class="fig">
+      <circle cx="20" cy="50" r="9"/>
+      <path d="M28 52 L110 46"/>
+      <path d="M50 50 L46 74 L54 88"/>
+      <path d="M110 46 L136 82"/>
+    </g>
     <path d="M18 92 L142 92" stroke-dasharray="4 6"/>
-    <path d="M60 60 L60 78" stroke-dasharray="3 5"/>
-    <polygon points="54,74 66,74 60,84" style="fill:var(--sand)"/>
   </svg>`
 };
 
@@ -423,6 +529,7 @@ function updateDots(){
 function renderExercise(){
   const ex = EXERCISES[state.index];
   el.illustration.innerHTML = ICONS[ex.icon];
+  el.illustration.className = "illustration icon-" + ex.icon;
   el.exName.textContent = ex.name;
   const next = EXERCISES[state.index + 1];
   el.exNext.textContent = next ? "Volgende: " + next.name : "Laatste oefening";
